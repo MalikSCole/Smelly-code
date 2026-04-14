@@ -1,59 +1,76 @@
 import streamlit as st
 
-if st.session_state.get("logged_in") == None:
-    st.session_state["logged_in"] = False
+PAGE_TITLE = "About"
+COPYRIGHT_TEXT = "This site is copyright Fake Company LLC Inc., 2024"
+COMPANY_INFO = """
+Fake Company LLC Inc. is a fake company created in 2024 for the purposes of making a website with a lot of redundant code.
+
+It produces nothing and has $0 a year in revenue.
+
+Usually, companies are not called both "LLC" and "Inc." and must choose one, but this is a fake company so it has both just to be funny.
+
+Here is a logo that I created with Gemini. It has too many "L"s.
+"""
+ADDRESS = "Fake Company LLC Inc. is located at 1600 Amphitheatre Parkway Mountain View, CA 94043"
 
 
-def login():
+def init_session_state() -> None:
+    """Ensure required session state keys exist."""
+    if "logged_in" not in st.session_state:
+        st.session_state.logged_in = False
+
+
+def login() -> None:
+    """Mark the user as logged in."""
     st.session_state.logged_in = True
 
 
-def logout():
+def logout() -> None:
+    """Mark the user as logged out."""
     st.session_state.logged_in = False
 
 
-st.set_page_config(page_title="About")
+def render_sidebar() -> None:
+    """Render the sidebar content."""
+    st.sidebar.header(PAGE_TITLE)
 
-st.markdown("# About")
-st.sidebar.header("About")
+    if st.session_state.logged_in:
+        st.sidebar.success("Logged in")
+        st.sidebar.button("Log out", key="logout", on_click=logout)
+    else:
+        st.sidebar.warning("Not logged in")
+        st.sidebar.button("Log in", key="login", on_click=login)
 
-if st.session_state.logged_in:
-    st.sidebar.success("Logged in")
-    st.sidebar.button("Log out", key="logout", on_click=logout)
-else:
-    st.sidebar.warning("Not logged in")
-    st.sidebar.button("Log in", key="login", on_click=login)
+    st.sidebar.write(COPYRIGHT_TEXT)
 
-st.sidebar.write("This site is copyright Fake Company LLC Inc., 2024")
 
-st.markdown(
-    """
-    Fake Company LLC Inc. is a fake company created in 2024 for the purposes of making a website with a lot of redundant code.
+def render_main_content() -> None:
+    """Render the main page content."""
+    st.markdown(f"# {PAGE_TITLE}")
+    st.markdown(COMPANY_INFO)
+    st.image("./assets/fake_company.png")
 
-    It produces nothing and has $0 a year in revenue.
+    with st.expander("Company Info"):
+        st.write(ADDRESS)
 
-    Usually, companies are not called both "LLC" and "Inc." and must choose one, but this is a fake company so it has both just to be funny.
+    with st.expander("Links"):
+        st.markdown(
+            """
+            [Google](https://google.com)
 
-    Here is a logo that I created with Gemini. It has too many "L"s.
-    """
-)
+            [Gemini](https://gemini.google.com)
 
-st.image("./assets/fake_company.png")
+            [Streamlit Docs](https://docs.streamlit.io/)
+            """
+        )
 
-with st.expander("Company Info"):
-    st.write(
-        """
-        Fake Company LLC Inc. is located at 1600 Amphitheatre Parkway Mountain View, CA 94043
-    """
-    )
 
-with st.expander("Links"):
-    st.markdown(
-        """
-        [Google](https://google.com)
+def main() -> None:
+    st.set_page_config(page_title=PAGE_TITLE)
+    init_session_state()
+    render_sidebar()
+    render_main_content()
 
-        [Gemini](https://gemini.google.com)
 
-        [Streamlit Docs](https://docs.streamlit.io/)
-    """
-    )
+if __name__ == "__main__":
+    main()
